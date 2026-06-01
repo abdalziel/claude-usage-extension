@@ -81,9 +81,6 @@ function timeUntil(isoString) {
 function buildStatusText(data) {
   const fiveHour = Math.round(data.five_hour?.utilization ?? 0);
   const sevenDay  = Math.round(data.seven_day?.utilization  ?? 0);
-  const extra     = data.extra_usage?.is_enabled
-    ? Math.round(data.extra_usage.utilization)
-    : null;
 
   const remaining5h = timeUntil(data.five_hour?.resets_at);
   const resets7d    = data.seven_day?.resets_at
@@ -93,20 +90,14 @@ function buildStatusText(data) {
   let text = `$(cloud) 5h:${fiveHour}%`;
   if (remaining5h) text += ` (resets in ${remaining5h})`;
   text += ` · 7d:${sevenDay}%`;
-  if (extra !== null) text += ` · +${extra}%`;
 
   let tooltip = [
     `5-hour window:  ${fiveHour}%${remaining5h ? `  (resets in ${remaining5h})` : ''}`,
     `7-day window:   ${sevenDay}%${resets7d ? `  (resets ${resets7d})` : ''}`,
   ];
-  if (extra !== null) {
-    const credits = data.extra_usage.used_credits;
-    const limit   = data.extra_usage.monthly_limit;
-    tooltip.push(`Extra usage:    ${extra}%  ($${credits} / $${limit})`);
-  }
   tooltip.push('', 'Click to open usage page');
 
-  return { text, tooltip: tooltip.join('\n'), fiveHour, sevenDay, extra: extra ?? 0 };
+  return { text, tooltip: tooltip.join('\n'), fiveHour, sevenDay };
 }
 
 async function activate(context) {
@@ -129,7 +120,7 @@ async function activate(context) {
 
     try {
       const data = await fetchUsage(cookies);
-      const { text, tooltip, fiveHour, sevenDay, extra } = buildStatusText(data);
+      const { text, tooltip, fiveHour, sevenDay } = buildStatusText(data);
 
       item.text = text;
       item.tooltip = tooltip;
