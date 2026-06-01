@@ -116,7 +116,8 @@ async function activate(context) {
       return;
     }
 
-    const cookies = `sessionKey=${sessionKey}`;
+    let cookies = `sessionKey=${sessionKey}`;
+    if (cfClearance) cookies += `; cf_clearance=${cfClearance}`;
 
     try {
       const data = await fetchUsage(cookies);
